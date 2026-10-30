@@ -1,0 +1,28 @@
+# Compiled Object files, Static and Dynamic libs (Shared)
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.lib
+*.exe
+*.out
+*.app
+
+# CMake & Build directories
+CMakeCache.txt
+CMakeFiles/
+Makefile
+cmake_install.cmake
+compile_commands.json
+build/
+cmake-build-*/
+out/
+
+# IDE specific files
+.idea/
+.vscode/
+*.sln
+*.vcxproj
+*.vcxproj.user
+.vs/
