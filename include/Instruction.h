@@ -1,12 +1,16 @@
 #pragma once
 #include <cstdint>
 
-class Instruction {
+using namespace std;
+
+class Instruction
+{
 private:
     uint16_t raw;
 
 public:
     Instruction(uint16_t raw);
+    Instruction(const string &hexstr);
     bool isValid() const;
     uint8_t getOpcode() const;
     uint8_t getR() const;
