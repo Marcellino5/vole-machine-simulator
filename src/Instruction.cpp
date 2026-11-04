@@ -61,3 +61,7 @@ bool Instruction::isValid() const
         return false;
     }
 }
+uint16_t Instruction::getRaw() const
+{
+    return raw;
+}
