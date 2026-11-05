@@ -1,4 +1,4 @@
-#include "../include/Instruction.h"
+#include "Instruction.h"
 #include <iostream>
 #include <sstream>
 using namespace std;
