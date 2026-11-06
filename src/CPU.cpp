@@ -4,7 +4,7 @@ using namespace std;
 
 Instruction CPU::getIR() const
 {
-    return instructionRegister.getOpcode();
+    return instructionRegister;
 }
 
 uint8_t CPU::readMemory(uint8_t address) const
@@ -14,7 +14,8 @@ uint8_t CPU::readMemory(uint8_t address) const
 
 void CPU::writeMemory(uint8_t address, uint8_t value)
 {
-    memory.setCell(address, value);
+    if (address==0xFF) screen.writeByte(value); //screen output feature
+    else memory.setCell(address, value);
 }
 
 void CPU::setRegister(uint8_t index, uint8_t value)
@@ -94,10 +95,12 @@ StepResult CPU::step()
 
     if (!instructionRegister.isValid())
     {
-        return {Status::INVALID_INSTRUCTION, "Invalid instruction."};
+        return {Status::INVALID_INSTRUCTION, "Invalid instruction encountered."};
     }
 
     programCounter += 2;
 
-    return {Status::OK, "Step executed successfully."};
+    //let control unit handle execution
+    //use *this so control unit takes this specific cpu
+    return controlUnit.execute(instructionRegister,*this);
 }
