@@ -4,7 +4,7 @@
 #include "Status.h"
 #include "ALU.h"
 
-//Forward Declaration (Youssef search for this and understand how it works)
+//forward declaration: tells the compiler CPU exist without including CPU.h
 class CPU;
 
 class ControlUnit {

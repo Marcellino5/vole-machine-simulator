@@ -94,10 +94,12 @@ StepResult CPU::step()
 
     if (!instructionRegister.isValid())
     {
-        return {Status::INVALID_INSTRUCTION, "Invalid instruction."};
+        return {Status::INVALID_INSTRUCTION, "Invalid instruction encountered."};
     }
 
     programCounter += 2;
 
-    return {Status::OK, "Step executed successfully."};
+    //let control unit handle execution
+    //use *this so control unit takes this specific cpu
+    return controlUnit.execute(instructionRegister,*this);
 }
