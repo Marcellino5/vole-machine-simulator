@@ -4,20 +4,6 @@
 using namespace std;
 
 Instruction::Instruction(uint16_t raw) : raw(raw) {};
-Instruction::Instruction(const string &hexstr)
-{
-    stringstream convert;
-    convert << hex << hexstr;
-    uint16_t val;
-    if (convert >> val)
-    {
-        raw = val;
-    }
-    else
-    {
-        raw = 0;
-    }
-}
 uint8_t Instruction::getOpcode() const
 {
     return static_cast<uint8_t>((raw >> 12) & 0x0f);
