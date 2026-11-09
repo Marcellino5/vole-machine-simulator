@@ -2,6 +2,8 @@
 #include <string>
 #include <vector>
 #include <cstdint>
+#include <algorithm>
+#include <fstream>
 #include "Memory.h"
 #include "Status.h"
 
