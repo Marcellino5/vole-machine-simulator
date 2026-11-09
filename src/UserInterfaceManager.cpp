@@ -1,6 +1,11 @@
 #include "UserInterfaceManager.h"
-#include "iostream"
+#include <iomanip>
+#include <iostream>
+#include <limits>
+#include <cctype>
+
 using namespace std;
+
 UserInterfaceManager::UserInterfaceManager(VoleMachine &machine) : machine(machine) {}
 void UserInterfaceManager::run()
 {
@@ -9,11 +14,18 @@ void UserInterfaceManager::run()
     {
         displayMenu();
         int choice;
-        cin >> choice;
+        if (!(cin>>choice)) {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+            cout << "Invalid input. Please enter a number." << endl;
+            continue;
+        }
+
         switch (choice)
         {
         case 1:
             promptLoadProgram();
+            display(machine.getSnapshot());
             break;
         case 2:
             promptOverwriteRegister();
@@ -34,6 +46,7 @@ void UserInterfaceManager::run()
                 StepResult result = machine.runAll();
                 displayStatus(result);
             }
+            display(machine.getSnapshot());
             break;
         }
         case 5:
@@ -46,31 +59,59 @@ void UserInterfaceManager::run()
             cout << "CPU reset." << endl;
             break;
         case 7:
+            machine.resetAll();
+            cout << "Machine reset." << endl;
+            break;
+        case 8:
             exit = promptExitOrReload();
             break;
         default:
             cout << "Invalid choice. Please try again." << endl;
         }
-        WaitForEnter();
+        if (!exit)
+            WaitForEnter();
     }
 }
 void UserInterfaceManager::displayMenu()
 {
-    cout << "Menu:" << endl;
-    cout << "1. Load Program" << endl;
-    cout << "2. Overwrite Register" << endl;
-    cout << "3. Overwrite Memory Cell" << endl;
-    cout << "4. Run Program" << endl;
-    cout << "5. display program" << endl;
-    cout << "6. Reset CPU" << endl;
-    cout << "7. Exit" << endl;
+    cout << "\n==========================================\n";
+    cout << "        VOLE MACHINE CONTROL PANEL        \n";
+    cout << "==========================================\n";
+
+    cout << "1. Load Program File\n";
+    cout << "2. Overwrite Register\n";
+    cout << "3. Overwrite Memory Cell\n";
+    cout << "4. Run Program (Step / Run All)\n";
+    cout << "5. Display Machine State (Snapshot)\n";
+    cout << "6. Reset CPU\n";
+    cout << "7. Reset Machine\n";
+    cout << "8. Exit\n";
+    cout << "==========================================\n";
+    cout << "Choice > ";
 }
+
+void UserInterfaceManager::promptLoadProgram() {
+    string filename;
+    int startAddress = 0;
+
+    cout << "Enter program file path: ";
+
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    getline(cin,filename);
+
+    cout << "Enter start memory address (decimal, 0-254): ";
+    cin>>startAddress;
+
+    StepResult result = machine.loadProgramFile(filename,startAddress);
+    displayStatus(result);
+}
+
 void UserInterfaceManager::promptOverwriteRegister()
 {
-    cout << "Enter register index (1-16): ";
+    cout << "Enter register index (0-15): ";
     int index;
     cin >> index;
-    cout << "Enter value (1-254): ";
+    cout << "Enter value (0-255): ";
     int value;
     cin >> value;
     StepResult result = machine.setRegister(index, value);
@@ -89,51 +130,78 @@ void UserInterfaceManager::promptOverwriteMemoryCell()
 }
 RunMode UserInterfaceManager::promptRunMode()
 {
-    cout << "Select run mode:" << endl;
+    cout << "\nSelect run mode:" << endl;
     cout << "1. Step" << endl;
     cout << "2. Run All" << endl;
+    cout << "> ";
     int choice;
     cin >> choice;
     return (choice == 1) ? RunMode::STEP : RunMode::ALL;
 }
+
+void UserInterfaceManager::WaitForEnter() const {
+    cout << "\nPress ENTER to continue...";
+    cin.ignore(numeric_limits<streamsize>::max(), '\n');
+    cin.get();
+}
+
 void UserInterfaceManager::displayStatus(const StepResult &result) const
 {
     if (result.isOk())
     {
-        cout << "Operation successful." << endl;
+        cout << "\n[SUCCESS]: " << (result.message.empty() ? "Operation successful." : result.message) << endl;
     }
     else
     {
-        cout << "Error: " << result.message << endl;
+        cout << "\n[ERROR]: " << result.message << endl;
     }
 }
 void UserInterfaceManager::display(const MachineSnapshot &snapshot) const
 {
-    cout << "CPU State:" << endl;
-    cout << "Program Counter: " << snapshot.programCounter << endl;
-    cout << "Registers: ";
+    cout << "\n================= MACHINE SNAPSHOT =================\n";
+    cout << "CPU Status : " << (snapshot.halted ? "HALTED" : "RUNNING") << endl;
+    cout << "PC         : 0x" << hex << uppercase << setfill('0') << setw(2) << static_cast<int>(snapshot.programCounter) << endl;
+    cout << "IR         : 0x" << hex << uppercase << setfill('0') << setw(4) << snapshot.instructionRegister << dec << endl;
+
+    cout << "\n--- REGISTERS ---\n";
     for (int i = 0; i < snapshot.registers.size(); ++i)
     {
-        cout << "Address " << i << ": " << static_cast<int>(snapshot.registers[i]) << endl;
+        cout << "R" << hex << i << ": 0x" << setfill('0') << setw(2) << static_cast<int>(snapshot.registers[i]) << "  ";
+        if ((i+1)%4 == 0) cout << endl;
     }
-    cout << endl;
 
-    cout << "Memory State:" << endl;
+    cout << "\n--- SCREEN OUTPUT ---\n";
+    if (snapshot.screenOutput.empty()) {
+        cout << "[Empty]" << endl;
+    }
+    else {
+        cout << snapshot.screenOutput << endl;
+    }
+
+    cout << "\n--- NON-ZERO MEMORY ---\n";
+    bool empty = true;
     for (int i = 0; i < snapshot.memory.size(); ++i)
     {
-        cout << "Address " << i << ": " << static_cast<int>(snapshot.memory[i]) << endl;
+        if (snapshot.memory[i]!=0) {
+            cout << "[" << hex << setfill('0') << setw(2) << i << "]: 0x"
+            << setfill('0') << setw(2) << static_cast<int>(snapshot.memory[i]) << "  ";
+            empty = false;
+        }
     }
-    cout << endl;
-    cout << "Screen Output: " << snapshot.screenOutput << endl;
-    cout << endl;
-    cout << "Instruction Register: " << snapshot.instructionRegister << endl;
-    cout << endl;
-    cout << "Halted: " << (snapshot.halted ? "Yes" : "No") << endl;
+    if (empty) cout << "[ALL cells 0x00]";
+    cout << "\n====================================================\n" << dec;
 }
 bool UserInterfaceManager::promptExitOrReload()
 {
-    cout << "Do you want to exit or reload the program? (e/r): ";
-    char choice;
-    cin >> choice;
-    return (choice == 'e' || choice == 'E') ? true : false;
+    while (true) {
+        cout << "Do you want to exit or reload the program? (e/r): ";
+        char choice;
+        cin >> choice;
+        choice = std::tolower(choice); //if user enter capital letter
+
+        if (choice == 'e') return true;
+        if (choice == 'r') return false;
+
+        cout << "Invalid choice. Please enter 'e' to exit or 'r' to reload.\n";
+    }
 }
