@@ -3,12 +3,13 @@
 #include "MachineSnapshot.h"
 #include "Status.h"
 
-class UserInterfaceManager {
+class UserInterfaceManager
+{
 private:
-    VoleMachine& machine;
+    VoleMachine &machine;
 
 public:
-    UserInterfaceManager(VoleMachine& machine);
+    UserInterfaceManager(VoleMachine &machine);
     void run();
     void displayMenu();
     void promptLoadProgram();
@@ -17,6 +18,6 @@ public:
     RunMode promptRunMode();
     bool promptExitOrReload();
     void WaitForEnter() const;
-    void display(const MachineSnapshot& snapshot) const;
-    void displayStatus(const StepResult& result) const;
+    void display(const MachineSnapshot &snapshot) const;
+    void displayStatus(const StepResult &result) const;
 };

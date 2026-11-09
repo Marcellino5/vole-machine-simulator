@@ -2,6 +2,18 @@
 #include "iostream"
 using namespace std;
 
+VoleMachine::VoleMachine() : cpu(memory, screen) {}
+
+StepResult VoleMachine::loadProgramFile(const std::string &filename, int startAddress)
+{
+    if (startAddress < 0 || startAddress >= 256)
+    {
+        return {Status::ADDRESS_OUT_OF_RANGE, "Start address out of range"};
+    }
+    StepResult result = loader.load(filename, static_cast<uint8_t>(startAddress), memory);
+    return result;
+}
+
 StepResult VoleMachine::setRegister(int index, int value)
 {
     if (index <= 0 || index > 16)
