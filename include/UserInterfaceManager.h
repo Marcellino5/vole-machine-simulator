@@ -12,12 +12,12 @@ public:
     UserInterfaceManager(VoleMachine &machine);
     void run();
     void displayMenu();
-    void promptLoadProgram(); //
+    void promptLoadProgram();
     void promptOverwriteRegister();
     void promptOverwriteMemoryCell();
     RunMode promptRunMode();
     bool promptExitOrReload();
-    void WaitForEnter() const; //
+    void WaitForEnter() const;
     void display(const MachineSnapshot &snapshot) const;
     void displayStatus(const StepResult &result) const;
 };
