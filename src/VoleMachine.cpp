@@ -1,26 +1,26 @@
 #include "VoleMachine.h"
-#include "iostream"
 using namespace std;
 
 VoleMachine::VoleMachine() : cpu(memory, screen) {}
 
 StepResult VoleMachine::loadProgramFile(const std::string &filename, int startAddress)
 {
-    if (startAddress < 0 || startAddress >= 256)
+    if (startAddress < 0 || startAddress > 255)
     {
         return {Status::ADDRESS_OUT_OF_RANGE, "Start address out of range"};
     }
+    cpu.setPC(startAddress);
     StepResult result = loader.load(filename, static_cast<uint8_t>(startAddress), memory);
     return result;
 }
 
 StepResult VoleMachine::setRegister(int index, int value)
 {
-    if (index <= 0 || index > 16)
+    if (index < 0 || index > 15)
     {
         return {Status::INVALID_REGISTER, "Invalid register index"};
     }
-    if (value <= 0 || value >= 255)
+    if (value < 0 || value > 255)
     {
         return {Status::INVALID_VALUE, "Invalid value for register"};
     }
@@ -29,11 +29,11 @@ StepResult VoleMachine::setRegister(int index, int value)
 }
 StepResult VoleMachine::setMemoryCell(int address, int value)
 {
-    if (address <= 0 || address >= 255)
+    if (address < 0 || address > 255)
     {
         return {Status::ADDRESS_OUT_OF_RANGE, "Address out of range"};
     }
-    if (value <= 0 || value >= 255)
+    if (value < 0 || value > 255)
     {
         return {Status::INVALID_VALUE, "Invalid value for memory cell"};
     }

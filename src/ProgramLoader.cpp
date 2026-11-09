@@ -1,7 +1,4 @@
 #include "ProgramLoader.h"
-
-#include <filesystem>
-
 #include "Instruction.h"
 
 
@@ -72,6 +69,12 @@ StepResult ProgramLoader::readAndValidate(const std::string& filename, std::vect
         // 2.1. count line number
         lineNum++;
 
+        //ADDED: ignore comments starting with ';'
+        size_t commentPos = line.find(';');
+            if (commentPos != std::string::npos) {
+                line = line.substr(0,commentPos);
+            }
+
         // 2.2. skip any empty line
         if (line.find_first_not_of(" \t\r\n") == std::string::npos) {
             continue;
@@ -113,7 +116,7 @@ Status ProgramLoader::checkPlacement(int startAddress,int wordCount) const {
         return Status::ADDRESS_OUT_OF_RANGE;
     }
 
-    // 2. check that start adress is an even number.
+    // 2. check that start address is an even number.
     if (startAddress % 2 != 0) {
         return Status::ADDRESS_ODD;
     }
@@ -144,7 +147,7 @@ void ProgramLoader::commit(const std::vector<uint16_t>& words, int startAddress,
 }
 
 // 5. load
-StepResult ProgramLoader::load(const std::string& filename, int startAddress, Memory& memory) {
+StepResult ProgramLoader::load(const std::string& filename,int startAddress, Memory& memory) {
     // 1. Call readAndValidate.
     std::vector<uint16_t> words;
     StepResult readResult = readAndValidate(filename, words);
